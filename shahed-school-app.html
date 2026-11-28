@@ -222,12 +222,12 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;margin:26px 0 6px}
         <button class="btn" id="loginBtn">ورود</button>
         <div class="msg" id="loginMsg"></div>
       </div>
-      <div class="localonly"><h2>دریافت به‌روزرسانی</h2>
+      <div><h2>دریافت به‌روزرسانی</h2>
       <div class="card">
         <p>اگر مدیر کد به‌روزرسانی فرستاده، اینجا بچسبانید تا برنامه امتحانات شما به‌روز شود.</p>
         <label for="impStu">کد به‌روزرسانی</label>
         <textarea id="impStu" placeholder="کد را اینجا paste کنید"></textarea>
-        <button class="btn ghost" id="impStuBtn">اعمال</button>
+        <button class="btn" id="pasteBtn">چسباندن و اعمال</button> <button class="btn ghost" id="impStuBtn">اعمال متن بالا</button>
         <div class="msg" id="impStuMsg"></div>
       </div></div>
     </div>
@@ -273,12 +273,12 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;margin:26px 0 6px}
       <h2>فهرست غایبین ثبت‌شده</h2>
       <div id="aAdminList"></div>
 
-      <div class="localonly"><h2>ارسال تغییرات به دانش‌آموزان</h2>
+      <div><h2>ارسال تغییرات به دانش‌آموزان</h2>
       <div class="card">
-        <p>تغییرات فقط روی همین گوشی ذخیره می‌شود. برای اینکه دانش‌آموزان هم ببینند، این کد را کپی کنید و در گروه یا کانال بفرستید؛ آن‌ها در پروفایل خود می‌چسبانند.</p>
+        <p>اگر دانش‌آموزان بدون VPN به سرور نمی‌رسند، بعد از هر تغییر این کد را در گروه مدرسه (ایتا/بله/تلگرام) بفرستید؛ آن‌ها در پروفایل خود «چسباندن و اعمال» را می‌زنند.</p>
         <label for="expCode">کد به‌روزرسانی</label>
         <textarea id="expCode" readonly></textarea>
-        <div class="acts"><button class="btn" id="copyBtn">کپی کد</button></div>
+        <div class="acts"><button class="btn" id="copyBtn">کپی کد</button><button class="btn ghost" id="shareBtn">ارسال…</button></div>
         <div class="msg" id="copyMsg"></div>
       </div></div>
 
@@ -563,15 +563,17 @@ async function cloudToken(){
 }
 async function cloudLoad(){
   if(!CLOUD) return;
-  for(const key of ["exams","absent"]){
+  await Promise.all(["exams","absent"].map(async key => {
     try{
-      const r = await fetch(dbUrl() + "/" + key + ".json"); if(!r.ok) continue;
+      const ac = new AbortController(), tm = setTimeout(()=>ac.abort(), 6000);
+      let r; try{ r = await fetch(dbUrl() + "/" + key + ".json", {signal:ac.signal}); } finally { clearTimeout(tm); }
+      if(!r.ok) return;
       const v = await r.json();
       if(v !== null) DATA[key] = (Array.isArray(v) ? v : Object.values(v)).filter(Boolean);
       else if(key === "absent") DATA.absent = [];
       store.set(STORE_KEYS[key], JSON.stringify(DATA[key]));
     }catch(e){}
-  }
+  }));
   render(); if(isAdmin) renderAdmin();
 }
 async function publish(key){
@@ -583,7 +585,7 @@ async function publish(key){
     const w = await fetch(dbUrl() + "/" + key + ".json?auth=" + t, {method:"PUT", body:JSON.stringify(DATA[key])});
     if(!w.ok) throw new Error("write");
     msg(box,"برای همه دانش‌آموزان منتشر شد ✓");
-  }catch(e){ msg(box,"انتشار ناموفق بود؛ اینترنت و تنظیمات Firebase را بررسی کنید.",true); }
+  }catch(e){ msg(box,"به سرور نرسید (شاید بدون VPN). تغییر روی این گوشی ذخیره شد؛ کد به‌روزرسانی را پایین صفحه برای دانش‌آموزان بفرستید.",true); }
 }
 let isAdmin = false, editIdx = null;
 
@@ -732,6 +734,18 @@ $("#copyBtn").onclick = () => {
   if(!ok && navigator.clipboard) navigator.clipboard.writeText(t.value).then(()=>msg("#copyMsg","کپی شد ✓"));
   else msg("#copyMsg", ok ? "کپی شد ✓" : "کد را با نگه‌داشتن انگشت انتخاب و کپی کنید.", !ok);
 };
+$("#shareBtn").onclick = () => {
+  const c=$("#expCode").value;
+  if(navigator.share) navigator.share({text:c}).catch(()=>{}); else $("#copyBtn").click();
+};
+const applyCode = txt => {
+  try{ const r = decode(txt); DATA.exams = r.e; DATA.absent = r.a; store.set(KEY, JSON.stringify(DATA.exams)); store.set(AKEY, JSON.stringify(DATA.absent)); render(); if(isAdmin) renderAdmin(); $("#impStu").value=""; msg("#impStuMsg","امتحانات و غایبین به‌روز شد ✓"); }
+  catch(e){ msg("#impStuMsg","کد معتبر نیست. دوباره کپی کنید.",true); }
+};
+$("#pasteBtn").onclick = async () => {
+  try{ applyCode(await navigator.clipboard.readText()); }
+  catch(e){ msg("#impStuMsg","اجازه دسترسی به کلیپ‌بورد نیست؛ کد را در کادر بالا بچسبانید و «اعمال متن بالا» را بزنید.",true); }
+};
 $("#pinBtn").onclick = () => {
   const p=$("#newPin").value.trim();
   if(p.length<4) return msg("#setMsg","رمز باید حداقل ۴ کاراکتر باشد.",true);
@@ -741,10 +755,7 @@ $("#resetBtn").onclick = () => {
   if(!confirm("همه امتحان‌ها به حالت نمونه برگردد؟")) return;
   DATA.exams = JSON.parse(JSON.stringify(DEFAULT_EXAMS)); store.del(KEY); render(); renderAdmin(); publish("exams");
 };
-$("#impStuBtn").onclick = () => {
-  try{ const r = decode($("#impStu").value); DATA.exams = r.e; DATA.absent = r.a; store.set(KEY, JSON.stringify(DATA.exams)); store.set(AKEY, JSON.stringify(DATA.absent)); render(); $("#impStu").value=""; msg("#impStuMsg","امتحانات و غایبین به‌روز شد ✓"); }
-  catch(e){ msg("#impStuMsg","کد معتبر نیست. دوباره کپی کنید.",true); }
-};
+$("#impStuBtn").onclick = () => applyCode($("#impStu").value);
 
 fillSubjects(); fillTargets(); render(); showTip(); fillSelects(); fillAbsDate(); refreshProfile();
 {
