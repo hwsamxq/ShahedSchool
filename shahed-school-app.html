@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06231d">
+<title>مدرسه شاهد</title>
+<style>
+:root{
+  --bg:#06231d; --bg2:#0b3b30; --card:#0f3d32; --card2:#134a3c;
+  --gold:#e6b85c; --gold2:#f6dc9b; --red:#e04b3f; --text:#f3efe3; --muted:#a8c2b8;
+  --line:rgba(230,184,92,.22);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html{background:var(--bg);min-height:100%}
+body{
+  font-family:Vazirmatn,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;
+  min-height:100vh;
+  background:radial-gradient(1200px 500px at 80% -10%,#10594a 0,transparent 60%) no-repeat,var(--bg);
+  color:var(--text);max-width:520px;margin:0 auto;
+  padding-bottom:calc(130px + env(safe-area-inset-bottom));
+}
+header{
+  padding:calc(22px + env(safe-area-inset-top)) 20px 18px;
+  display:flex;align-items:center;gap:14px;
+}
+.me{margin-right:auto;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);color:var(--gold);font-size:21px;cursor:pointer;display:grid;place-items:center}
+.me.in{background:var(--gold);color:#2a1d00}
+/* پروفایل و مدیر */
+label{display:block;font-size:12.5px;color:var(--muted);margin:12px 2px 6px}
+input,select,textarea{width:100%;font:inherit;font-size:14.5px;color:var(--text);background:rgba(0,0,0,.28);
+  border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+select option{background:#0b3b30;color:#fff}
+textarea{min-height:90px;resize:vertical;direction:ltr;font-size:12px}
+.trio{display:grid;grid-template-columns:1.2fr 1.6fr 1fr;gap:8px}
+.btn{display:inline-block;margin-top:14px;padding:11px 20px;border-radius:12px;border:0;font:inherit;font-weight:700;
+  font-size:14px;cursor:pointer;background:linear-gradient(145deg,var(--gold2),var(--gold));color:#2a1d00}
+.btn.ghost{background:none;border:1px solid var(--gold);color:var(--gold)}
+.btn.red{background:rgba(224,75,63,.2);color:#ff9c93;border:1px solid rgba(224,75,63,.5)}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts .btn{margin:0;padding:7px 14px;font-size:12.5px}
+.msg{font-size:12.5px;margin-top:10px;min-height:18px;color:var(--gold2)}
+.msg.err{color:#ff9c93}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;padding:7px 16px;border-radius:99px;cursor:pointer}
+.chip.on{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#2a1d00;border-color:transparent;font-weight:700}
+#kDays{gap:5px;flex-wrap:nowrap}
+#kDays .chip{padding:7px 0;flex:1;text-align:center;font-size:12px}
+.chip.today::after{content:" •";color:var(--red)}
+.chip.on.today::after{color:#7a1d15}
+table{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+th,td{background:var(--card);border-radius:10px;padding:9px 3px;text-align:center;font-size:11.5px;line-height:1.6;border:1px solid var(--line);word-break:break-word}
+th{color:var(--gold);background:rgba(0,0,0,.22);font-size:12px}
+tr.now td,tr.now th{border-color:var(--gold)}
+.tile.wide{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+.tile.wide i{margin:0;font-size:30px}
+.gt{display:inline-block;font-size:10.5px;padding:1px 9px;border-radius:99px;margin-right:6px;background:rgba(230,184,92,.16);color:var(--gold2);vertical-align:middle;font-weight:400}
+.hide{display:none!important}
+body.cloud .localonly{display:none!important}
+.logo{width:56px;height:56px;flex:none;border-radius:18px;
+  background:linear-gradient(145deg,var(--gold2),var(--gold));display:grid;place-items:center;
+  box-shadow:0 6px 20px rgba(230,184,92,.25)}
+.logo svg{width:34px;height:34px}
+header h1{font-size:19px;font-weight:800;letter-spacing:-.2px}
+header p{font-size:12.5px;color:var(--muted);margin-top:3px}
+main{padding:0 16px}
+section{display:none;animation:in .35s ease}
+section.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:15px;color:var(--gold);margin:22px 4px 10px;display:flex;align-items:center;gap:8px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.hero{
+  position:relative;overflow:hidden;border-radius:24px;padding:22px 20px;
+  background:linear-gradient(135deg,#145c4a,#0b3b30 60%,#082d25);
+  border:1px solid var(--line);
+}
+.hero::before{content:"";position:absolute;left:-40px;top:-40px;width:170px;height:170px;border-radius:50%;
+  background:radial-gradient(circle,rgba(224,75,63,.35),transparent 70%)}
+.hero small{color:var(--gold2);font-size:12.5px}
+.hero h3{font-size:22px;margin:6px 0 4px;font-weight:800}
+.hero .date{color:var(--muted);font-size:13px}
+.count{margin-top:16px;display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.25);
+  border-radius:16px;padding:12px 14px}
+.count>b{font-size:34px;color:var(--gold);line-height:1;min-width:46px;text-align:center}
+.count span{font-size:13px;line-height:1.7}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 14px;
+  text-align:right;color:var(--text);font:inherit;cursor:pointer;transition:transform .15s,background .15s}
+.tile:active{transform:scale(.96);background:var(--card2)}
+.tile i{font-style:normal;font-size:26px;display:block;margin-bottom:8px}
+.tile b{font-size:14px;display:block}
+.tile span{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px}
+.badge{flex:none;width:54px;text-align:center;border-radius:14px;padding:8px 0;
+  background:linear-gradient(160deg,var(--gold2),var(--gold));color:#2a1d00}
+.badge b{display:block;font-size:20px;line-height:1.1}
+.badge small{font-size:11px;font-weight:700}
+.card h4{font-size:15px;margin-bottom:3px}
+.card p{font-size:13px;color:var(--muted);line-height:1.9}
+.tag{display:inline-block;font-size:11px;padding:2px 10px;border-radius:99px;margin-bottom:6px;
+  background:rgba(224,75,63,.18);color:#ff9c93}
+.tag.g{background:rgba(230,184,92,.16);color:var(--gold2)}
+.quote{border-radius:22px;padding:20px;background:linear-gradient(135deg,rgba(230,184,92,.16),rgba(224,75,63,.12));
+  border:1px solid var(--line);font-size:15px;line-height:2.1;position:relative}
+.quote button{margin-top:12px;background:none;border:1px solid var(--gold);color:var(--gold);
+  border-radius:99px;padding:6px 16px;font:inherit;font-size:12.5px;cursor:pointer}
+nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;
+  display:flex;background:rgba(6,35,29,.94);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+}
+nav button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:14px;cursor:pointer}
+nav button i{font-style:normal;font-size:21px;filter:grayscale(1) opacity(.7)}
+nav button.on{color:var(--gold);background:rgba(230,184,92,.1)}
+nav button.on i{filter:none}
+footer{text-align:center;color:var(--muted);font-size:11.5px;margin:26px 0 6px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 6c-9 8-14 17-14 26 0 8 6 14 14 14s14-6 14-14c0-9-5-18-14-26z" fill="#c63a30"/>
+      <path d="M32 6c-4 9-5 18 0 40 5-22 4-31 0-40z" fill="#e8574b"/>
+      <path d="M32 44v14M32 54c-6 0-10-3-12-8M32 54c6 0 10-3 12-8" stroke="#0b3b30" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div>
+    <h1>مدرسه پسرانه شاهد</h1>
+    <p>سامانه هوشمند اطلاع‌رسانی</p>
+  </div>
+  <button class="me" id="meBtn" data-go="profile" aria-label="پروفایل">👤</button>
+</header>
+
+<main>
+  <!-- خانه -->
+  <section id="home" class="on">
+    <div class="hero">
+      <small id="greet">سلام</small>
+      <h3>به مدرسه شاهد خوش آمدی</h3>
+      <div class="date" id="today"></div>
+      <div class="count"><b id="cdDays">–</b><span id="cdText">در حال محاسبه…</span></div>
+    </div>
+    <div class="grid">
+      <button class="tile wide" data-go="klass"><i>🗓️</i><div><b>برنامه کلاسی</b><span>هفتم، هشتم و نهم · همه کلاس‌ها</span></div></button>
+      <button class="tile" data-go="exams"><i>📅</i><b>برنامه امتحانات</b><span id="nExams"></span></button>
+      <button class="tile" data-go="absent"><i>🙋</i><b>غایبین کلاس</b><span id="nAbs"></span></button>
+      <button class="tile" data-go="news"><i>📢</i><b>اطلاعیه‌ها</b><span id="nNews"></span></button>
+      <button class="tile" data-go="events"><i>🎉</i><b>مناسبت‌ها</b><span id="nEvents"></span></button>
+      <button class="tile wide" data-go="tips"><i>📚</i><div><b>پیام‌های آموزشی</b><span>هر روز یک نکته</span></div></button>
+    </div>
+    <h2>برنامه امروز</h2>
+    <div id="todayBox"></div>
+    <h2>نکته امروز</h2>
+    <div class="quote"><span id="quickTip"></span></div>
+  </section>
+
+  <section id="klass">
+    <h2>برنامه کلاسی</h2>
+    <div class="chips" id="kGrade"></div>
+    <div class="chips" id="kCls"></div>
+    <div class="acts" style="margin:0 0 14px"><button class="btn ghost" id="kMine"></button><button class="btn ghost" id="kViewBtn"></button></div>
+    <div class="chips" id="kDays"></div>
+    <div id="kBody"></div>
+  </section>
+  <section id="absent">
+    <h2>غایبین کلاس</h2>
+    <div class="chips" id="aGrade"></div>
+    <div class="chips" id="aCls"></div>
+    <div id="aList"></div>
+  </section>
+  <section id="exams"><h2>برنامه امتحانات</h2><div class="chips" id="examGrade"></div><div class="chips" id="examCls"></div><div id="examList"></div></section>
+  <section id="news"><h2>اطلاعیه‌ها</h2><div id="newsList"></div></section>
+  <section id="events"><h2>مناسبت‌ها و فعالیت‌ها</h2><div id="eventList"></div></section>
+  <section id="tips">
+    <h2>پیام آموزشی</h2>
+    <div class="quote"><span id="tipText"></span><br><button id="nextTip">نکته بعدی ←</button></div>
+    <h2>همه نکته‌ها</h2><div id="tipList"></div>
+  </section>
+
+  <section id="profile">
+    <!-- ورود مدیر -->
+    <div id="loginBox">
+      <h2>پروفایل</h2>
+      <div class="card">
+        <h4>ورود مدیر مدرسه</h4>
+        <p>برای تغییر زمان امتحان‌ها رمز مدیر را وارد کنید.</p>
+        <label for="pin">رمز</label>
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+        <button class="btn" id="loginBtn">ورود</button>
+        <div class="msg" id="loginMsg"></div>
+      </div>
+      <div class="localonly"><h2>دریافت به‌روزرسانی</h2>
+      <div class="card">
+        <p>اگر مدیر کد به‌روزرسانی فرستاده، اینجا بچسبانید تا برنامه امتحانات شما به‌روز شود.</p>
+        <label for="impStu">کد به‌روزرسانی</label>
+        <textarea id="impStu" placeholder="کد را اینجا paste کنید"></textarea>
+        <button class="btn ghost" id="impStuBtn">اعمال</button>
+        <div class="msg" id="impStuMsg"></div>
+      </div></div>
+    </div>
+
+    <!-- پنل مدیر -->
+    <div id="adminBox" class="hide">
+      <h2>پنل مدیر</h2>
+      <div id="adminList"></div>
+
+      <div class="card" id="formCard">
+        <h4 id="formTitle">افزودن امتحان</h4>
+        <label for="fGrade">مخصوص</label>
+        <select id="fGrade"></select>
+        <label for="fSub">درس</label>
+        <select id="fSub"></select>
+        <input id="fTitle" class="hide" style="margin-top:8px" placeholder="نام درس">
+        <label>تاریخ (شمسی)</label>
+        <div class="trio">
+          <select id="fY"></select><select id="fM"></select><select id="fD"></select>
+        </div>
+        <label for="fTime">ساعت</label>
+        <input id="fTime" placeholder="مثلاً ساعت ۸:۰۰ صبح">
+        <label for="fNote">توضیحات (فصل‌ها / مباحث)</label>
+        <input id="fNote" placeholder="مثلاً فصل ۱ تا ۳">
+        <div class="acts">
+          <button class="btn" id="saveBtn">ذخیره</button>
+          <button class="btn ghost hide" id="cancelBtn">انصراف</button>
+        </div>
+        <div class="msg" id="formMsg"></div>
+      </div>
+
+      <h2>ثبت غایبین</h2>
+      <div class="card">
+        <label for="aCl">کلاس</label>
+        <select id="aCl"></select>
+        <label>تاریخ (شمسی)</label>
+        <div class="trio"><select id="aY"></select><select id="aM"></select><select id="aD"></select></div>
+        <label for="aNames">نام غایبین (هر نام در یک خط)</label>
+        <textarea id="aNames" style="direction:rtl;font-size:14px" placeholder="علی رضایی&#10;محمد احمدی"></textarea>
+        <div class="acts"><button class="btn" id="aAdd">ثبت غایبین</button></div>
+        <div class="msg" id="aMsg"></div>
+      </div>
+      <h2>فهرست غایبین ثبت‌شده</h2>
+      <div id="aAdminList"></div>
+
+      <div class="localonly"><h2>ارسال تغییرات به دانش‌آموزان</h2>
+      <div class="card">
+        <p>تغییرات فقط روی همین گوشی ذخیره می‌شود. برای اینکه دانش‌آموزان هم ببینند، این کد را کپی کنید و در گروه یا کانال بفرستید؛ آن‌ها در پروفایل خود می‌چسبانند.</p>
+        <label for="expCode">کد به‌روزرسانی</label>
+        <textarea id="expCode" readonly></textarea>
+        <div class="acts"><button class="btn" id="copyBtn">کپی کد</button></div>
+        <div class="msg" id="copyMsg"></div>
+      </div></div>
+
+      <h2>تنظیمات</h2>
+      <div class="card">
+        <label class="localonly" for="newPin">تغییر رمز مدیر (حداقل ۴ رقم)</label>
+        <input class="localonly" id="newPin" type="password" inputmode="numeric" placeholder="رمز جدید">
+        <div class="acts">
+          <button class="btn ghost localonly" id="pinBtn">تغییر رمز</button>
+          <button class="btn red" id="resetBtn">بازگشت به نمونه</button>
+          <button class="btn red" id="logoutBtn">خروج</button>
+        </div>
+        <div class="msg" id="setMsg"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>مدرسه پسرانه شاهد · نسخه ۱</footer>
+</main>
+
+<nav>
+  <button class="on" data-go="home"><i>🏠</i>خانه</button>
+  <button data-go="klass"><i>🗓️</i>کلاس</button>
+  <button data-go="exams"><i>📅</i>امتحانات</button>
+  <button data-go="absent"><i>🙋</i>غایبین</button>
+  <button data-go="news"><i>📢</i>اطلاعیه</button>
+</nav>
+
+<script>
+/* ============ اطلاعات مدرسه ============
+   فقط همین قسمت رو ویرایش کن. تاریخ‌ها رو به صورت میلادی YYYY-MM-DD بنویس؛
+   برنامه خودش تاریخ شمسی نشون می‌ده.
+   (نمونه‌ها فرضی هستن و باید با اطلاعات واقعی عوض بشن) */
+const DATA = {
+  exams: [
+    {grade:7, date:"2026-12-06", title:"ریاضی",   time:"ساعت ۸:۰۰ صبح",  note:"فصل ۱ تا ۳"},
+    {grade:7, date:"2026-12-08", title:"علوم",    time:"ساعت ۸:۰۰ صبح",  note:"فصل ۴ تا ۶"},
+    {grade:7, date:"2026-12-10", title:"ادبیات",  time:"ساعت ۱۰:۰۰ صبح", note:"درس ۱ تا ۷"},
+    {grade:7, cls:"7-2", date:"2026-12-12", title:"قرآن", time:"ساعت ۸:۰۰ صبح", note:"سوره‌های حفظی"},
+    {grade:8, date:"2026-12-07", title:"ریاضی",   time:"ساعت ۸:۰۰ صبح",  note:"فصل ۱ تا ۴"},
+    {grade:8, date:"2026-12-09", title:"مطالعات", time:"ساعت ۸:۰۰ صبح",  note:"درس ۱ تا ۶"},
+    {grade:8, date:"2026-12-11", title:"عربی",    time:"ساعت ۱۰:۰۰ صبح", note:"درس ۱ تا ۴"},
+    {grade:9, date:"2026-12-06", title:"علوم",    time:"ساعت ۱۰:۰۰ صبح", note:"فصل ۱ تا ۵"},
+    {grade:9, date:"2026-12-08", title:"ریاضی",   time:"ساعت ۸:۰۰ صبح",  note:"فصل ۱ تا ۵"},
+    {grade:9, date:"2026-12-12", title:"زبان",    time:"ساعت ۹:۳۰ صبح",  note:"Lesson 1–4"}
+  ],
+  news: [
+    {tag:"مهم",   title:"ساعت شروع کلاس‌ها",   text:"از هفته آینده، کلاس‌ها ساعت ۷:۴۵ صبح آغاز می‌شود. حضور به‌موقع الزامی است."},
+    {tag:"عمومی", title:"جلسه اولیا و مربیان", text:"جلسه اولیا روز چهارشنبه ساعت ۱۶ در سالن اجتماعات برگزار می‌شود."},
+    {tag:"عمومی", title:"کتابخانه مدرسه",      text:"امانت کتاب‌های جدید از شنبه آغاز می‌شود. دانش‌آموزان علاقه‌مند مراجعه کنند."}
+  ],
+  events: [
+    {date:"2026-12-02", title:"مراسم صبحگاهی ویژه",  text:"یاد و خاطره شهدا؛ حضور همه دانش‌آموزان در حیاط مدرسه."},
+    {date:"2026-12-11", title:"مسابقات ورزشی",       text:"مسابقه فوتسال بین کلاس‌ها در سالن ورزش."},
+    {date:"2026-12-21", title:"شب یلدا",             text:"جشن کوچک یلدا با شعرخوانی و پذیرایی."}
+  ],
+  tips: [
+    "هر روز ۲۰ دقیقه مرور درس‌های همان روز، از ساعت‌ها خواندن شب امتحان بهتر است.",
+    "قبل از خواب گوشی را کنار بگذار؛ خواب کافی بهترین آماده‌سازی برای امتحان است.",
+    "مسئله‌ی ریاضی را فقط نخوان، حلش کن. ریاضی با دست‌ورزی یاد گرفته می‌شود.",
+    "اگر چیزی را نفهمیدی بپرس. سؤال پرسیدن نشانه‌ی هوش است، نه ضعف.",
+    "کار بزرگ را به قدم‌های کوچک تقسیم کن و هر روز یک قدم بردار.",
+    "صبحانه را حذف نکن؛ تمرکز ذهن به انرژی نیاز دارد."
+  ]
+};
+/* ====================================== */
+
+const $ = s => document.querySelector(s);
+const fa = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const jDate = (d, o) => new Intl.DateTimeFormat("fa-IR-u-ca-persian", o).format(d);
+const parse = s => new Date(s + "T00:00:00");
+const startOfToday = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
+const upcoming = list => list.filter(x => parse(x.date) >= startOfToday())
+                             .sort((a,b) => parse(a.date) - parse(b.date));
+
+function badge(d){
+  const dt = parse(d);
+  return `<div class="badge"><b>${jDate(dt,{day:"numeric"})}</b><small>${jDate(dt,{month:"long"})}</small></div>`;
+}
+
+function render(){
+  const now = new Date(), h = now.getHours();
+  $("#greet").textContent = h < 12 ? "صبح بخیر ☀️" : h < 18 ? "عصر بخیر 🌤️" : "شب بخیر 🌙";
+  $("#today").textContent = jDate(now,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+  const exAll = upcoming(DATA.exams), ex = exAll.filter(x => examVisible(x, myGrade() || "all", myCls())), ev = upcoming(DATA.events);
+  const exList = exAll.filter(x => examVisible(x, examFilter, examCls));
+  if (ex.length){
+    const d = Math.round((parse(ex[0].date) - startOfToday()) / 864e5);
+    $("#cdDays").textContent = fa(d);
+    $("#cdText").innerHTML = d === 0 ? `امتحان <b>${esc(ex[0].title)}</b> امروز است. موفق باشی!`
+      : `روز تا امتحان بعدی<br><b>${esc(ex[0].title)}</b> · ${jDate(parse(ex[0].date),{weekday:"long",day:"numeric",month:"long"})}`;
+  } else { $("#cdDays").textContent = "✓"; $("#cdText").textContent = "امتحان پیش‌رویی ثبت نشده است."; }
+
+  $("#nExams").textContent  = ex.length ? fa(ex.length) + " امتحان پیش‌رو" : "—";
+  $("#nNews").textContent   = fa(DATA.news.length) + " اطلاعیه";
+  $("#nEvents").textContent = ev.length ? fa(ev.length) + " رویداد پیش‌رو" : "—";
+
+  $("#examList").innerHTML = exList.length ? exList.map(x => `
+    <div class="card row">${badge(x.date)}<div>
+      <h4>${esc(x.title)}${gTag(x)}</h4><p>${jDate(parse(x.date),{weekday:"long"})} · ${esc(x.time)}<br>${esc(x.note)}</p></div></div>`).join("")
+    : `<div class="card"><p>فعلاً امتحانی ثبت نشده است.</p></div>`;
+
+  $("#newsList").innerHTML = DATA.news.map(x => `
+    <div class="card"><span class="tag ${x.tag==="مهم"?"":"g"}">${x.tag}</span>
+    <h4>${x.title}</h4><p>${x.text}</p></div>`).join("");
+
+  $("#eventList").innerHTML = ev.length ? ev.map(x => `
+    <div class="card row">${badge(x.date)}<div><h4>${x.title}</h4><p>${x.text}</p></div></div>`).join("")
+    : `<div class="card"><p>رویداد پیش‌رویی ثبت نشده است.</p></div>`;
+
+  $("#tipList").innerHTML = DATA.tips.map((t,i) =>
+    `<div class="card"><p><b style="color:var(--gold)">${fa(i+1)}.</b> ${t}</p></div>`).join("");
+  renderChips(); renderToday(); renderKlass(); renderAbsent();
+}
+
+function absHome(c){
+  const n = DATA.absent.filter(a => a.cls===c && a.date===todayISO()).map(a => esc(a.name));
+  return n.length ? `<div class="card"><h4>🙋 غایبین امروز</h4><p>${n.join("، ")}</p></div>` : "";
+}
+function renderAbsent(){
+  const g = +absCls.split("-")[0];
+  $("#aGrade").innerHTML = [7,8,9].map(x => `<button class="chip ${x===g?"on":""}" data-ag="${x}">${GRADES[x]}</button>`).join("");
+  $("#aCls").innerHTML = clsKeys(g).map(k => `<button class="chip ${k===absCls?"on":""}" data-ac="${k}">کلاس ${fa(k.split("-")[1])}${k===myCls()?" ⭐":""}</button>`).join("");
+  const lim = new Date(); lim.setDate(lim.getDate()-14); const limISO = isoOf(lim), by = {};
+  DATA.absent.filter(a => a.cls===absCls && a.date>=limISO).forEach(a => (by[a.date] = by[a.date] || []).push(a.name));
+  const ds = Object.keys(by).sort().reverse();
+  $("#aList").innerHTML = ds.length ? ds.map(d => `<div class="card"><h4>${d===todayISO()?"امروز · ":""}${jDate(parse(d),{weekday:"long",day:"numeric",month:"long"})}</h4><p>${by[d].map(n => "• "+esc(n)).join("<br>")}</p></div>`).join("")
+    : `<div class="card"><p>در ۱۴ روز اخیر غایبی برای ${clsName(absCls)} ثبت نشده است ✅</p></div>`;
+  const c = myCls(); $("#nAbs").textContent = c ? fa(DATA.absent.filter(a => a.cls===c && a.date===todayISO()).length) + " غایب امروز" : "هر کلاس یک بخش";
+}
+
+function renderChips(){
+  $("#examGrade").innerHTML = [["all","همه"],[7,"هفتم"],[8,"هشتم"],[9,"نهم"]].map(([v,l]) =>
+    `<button class="chip ${String(examFilter)===String(v)?"on":""}" data-g="${v}">${l}</button>`).join("");
+  $("#examCls").innerHTML = examFilter==="all" ? "" : [["","کل پایه"], ...clsKeys(examFilter).map(k => [k, "کلاس "+fa(k.split("-")[1])])].map(([v,l]) =>
+    `<button class="chip ${examCls===v?"on":""}" data-c="${v}">${l}</button>`).join("");
+}
+function renderToday(){
+  const c = myCls(), box = $("#todayBox");
+  if(!c){ box.innerHTML = `<div class="card"><p>کلاست را انتخاب کن تا برنامه امروزت اینجا نمایش داده شود.</p><button class="btn ghost" onclick="go('klass')">انتخاب کلاس</button></div>`; return; }
+  const i = todayIdx();
+  if(i < 0){ box.innerHTML = `<div class="card"><h4>${clsName(c)}</h4><p>امروز کلاس نداریم 🎉</p></div>`; return; }
+  const d = DAYS[i], rows = SCH[c].slice(d.off, d.off+d.len);
+  box.innerHTML = `<div class="card"><h4>${clsName(c)} · ${d.n}</h4><p>` +
+    rows.map((p,j) => `<b style="color:var(--gold)">${fa(j+1)}</b> ${esc(p.s)}`).join(" &nbsp;·&nbsp; ") + `</p></div>` + absHome(c);
+}
+function renderKlass(){
+  const g = +schCls.split("-")[0];
+  $("#kGrade").innerHTML = [7,8,9].map(x => `<button class="chip ${x===g?"on":""}" data-kg="${x}">${GRADES[x]}</button>`).join("");
+  $("#kCls").innerHTML = Object.keys(SCH).filter(k => +k.split("-")[0]===g).map(k =>
+    `<button class="chip ${k===schCls?"on":""}" data-kc="${k}">کلاس ${fa(k.split("-")[1])}${k===myCls()?" ⭐":""}</button>`).join("");
+  $("#kMine").textContent = schCls===myCls() ? "⭐ کلاس من است" : "ثبت به‌عنوان کلاس من";
+  $("#kViewBtn").textContent = schView==="day" ? "نمایش کل هفته" : "نمایش روزانه";
+  $("#kDays").classList.toggle("hide", schView!=="day");
+  const t = todayIdx();
+  $("#kDays").innerHTML = DAYS.map((d,i) => `<button class="chip ${i===schDay?"on":""} ${i===t?"today":""}" data-kd="${i}">${d.n}</button>`).join("");
+  const rows = SCH[schCls];
+  if(schView==="day"){
+    const d = DAYS[schDay];
+    $("#kBody").innerHTML = rows.slice(d.off, d.off+d.len).map((p,i) => `
+      <div class="card row"><div class="badge"><b>${fa(i+1)}</b><small>زنگ</small></div>
+      <div><h4>${esc(p.s.replace("/"," / "))}</h4><p>${p.t ? "👤 " + esc(p.t.replace("/"," / ")) : "—"}</p></div></div>`).join("");
+  } else {
+    $("#kBody").innerHTML = `<table><tr><th></th>${[1,2,3,4].map(i=>`<th>زنگ ${fa(i)}</th>`).join("")}</tr>` +
+      DAYS.map((d,di) => `<tr class="${di===t?"now":""}"><th>${d.n}</th>${[0,1,2,3].map(i =>
+        `<td>${i<d.len ? esc(rows[d.off+i].s.replace("/"," / ")) : "–"}</td>`).join("")}</tr>`).join("") + `</table>`;
+  }
+}
+$("#examGrade").addEventListener("click", e => { const b=e.target.closest("[data-g]"); if(!b) return; examFilter=b.dataset.g; examCls = (myCls() && myGrade()===+examFilter) ? myCls() : ""; render(); });
+$("#examCls").addEventListener("click", e => { const b=e.target.closest("[data-c]"); if(!b) return; examCls=b.dataset.c; render(); });
+$("#absent").addEventListener("click", e => {
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.ag) absCls = clsKeys(t.dataset.ag)[0]; else if(t.dataset.ac) absCls = t.dataset.ac; else return;
+  renderAbsent();
+});
+$("#klass").addEventListener("click", e => {
+  const t = e.target.closest("button"); if(!t) return;
+  if(t.dataset.kg) schCls = Object.keys(SCH).find(k => k.startsWith(t.dataset.kg+"-"));
+  else if(t.dataset.kc) schCls = t.dataset.kc;
+  else if(t.dataset.kd) schDay = +t.dataset.kd;
+  else if(t.id==="kMine"){ store.set("shahed_cls", schCls); examFilter = myGrade(); examCls = myCls(); absCls = myCls(); render(); return; }
+  else if(t.id==="kViewBtn") schView = schView==="day" ? "week" : "day";
+  else return;
+  renderKlass();
+});
+
+let tipIdx = Math.floor((Date.now()/864e5)) % DATA.tips.length;
+function showTip(){ $("#tipText").textContent = DATA.tips[tipIdx]; $("#quickTip").textContent = DATA.tips[tipIdx]; }
+$("#nextTip").onclick = () => { tipIdx = (tipIdx + 1) % DATA.tips.length; showTip(); };
+
+/* دکمه برگشت: از هر بخش به صفحه اصلی، و از صفحه اصلی خروج */
+let curSec = "home";
+try{ history.replaceState({s:"home"}, ""); }catch(e){}
+window.addEventListener("popstate", e => show((e.state && e.state.s) || "home"));
+function go(id){
+  if(id === curSec) return;
+  try{
+    if(curSec === "home") history.pushState({s:id}, "");
+    else if(id === "home") { history.back(); return; }
+    else history.replaceState({s:id}, "");
+  }catch(e){}
+  show(id);
+}
+function show(id){
+  curSec = id;
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === id));
+  scrollTo({top:0});
+}
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+
+const store = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k) }catch(e){} }
+};
+/* ============ برنامه کلاسی ============
+   هر کلاس ۱۸ زنگ دارد به ترتیب: شنبه ۴، یکشنبه ۴، دوشنبه ۴، سه‌شنبه ۳، چهارشنبه ۳.
+   s = درس‌ها، t = دبیرها (علامت / یعنی دو درس در یک زنگ، x یعنی نامشخص) */
+const RAW = {
+  "7-1": {s:"علوم|مطالعات|نگارش|ریاضی|زبان|قرآن|ادبیات|تفکر|مطالعات/ریاضی|ریاضی|علوم|زبان/املا|هنر|دینی|مهارتی|ورزش|عربی|فناوری", t:"زندی|بخشی|زندی|محمد|نیک|مصطفی|مبین|ناظمی|بخشی/محمد|محمد|زندی|نیک|مهدی|رضا|مسلم|هوشنگ|محمد|مسعود"},
+  "7-2": {s:"املا/زبان|ریاضی|مطالعات|علوم|مهارتی|علوم|دینی|زبان|ریاضی/مطالعات|ورزش|نگارش|ریاضی|قرآن|عربی|فناوری|تفکر|هنر|ادبیات", t:"بساک/نیک|محمد|بخشی|زندی|مصطفی|زندی|رضا|نیک|محمد/بخشی|هوشنگ|بهروز|محمد|مصطفی|محمد|مسعود|روح‌الله|مهدی|مبین"},
+  "7-3": {s:"نگارش|علوم|ریاضی/زبان|ریاضی|علوم|دینی|زبان|ادبیات|ریاضی|املا/مطالعات|مطالعات|مهارتی|فناوری|قرآن|ورزش|عربی|تفکر|هنر", t:"پاپی|زندی|مهدی/نیک|مهدی|زندی|رضا|نیک|مبین|مهدی|نیک/موحد|موحد|محمد|مسعود|مصطفی|هوشنگ|محمد|روح‌الله|مهدی"},
+  "7-4": {s:"ریاضی|مهارتی|زبان/ریاضی|زبان|عربی|ادبیات|علوم|قرآن|علوم|مطالعات/املا|ریاضی|مطالعات|دینی|فناوری|نگارش|هنر|ورزش|تفکر", t:"مهدی|محمد|نیک/مهدی|نیک|محمد|مبین|زندی|مصطفی|زندی|موحد/نیک|مهدی|موحد|رضا|مسعود|ارکیان|برومند|هوشنگ|معاون"},
+  "8-1": {s:"زبان/املا|زبان|ادبیات|ریاضی/مهارتی|نگارش|فناوری|ریاضی|علوم|ریاضی|علوم|عربی|ورزش|مطالعات|تفکر|قرآن|مطالعات/مهارتی|هنر|دینی", t:"نیک/معاون|نیک|مبین|بساک/بساک|ناظمی|مسعود|بساک|زندی|بساک|زندی|بخشی|هوشنگ|پاپی|ناظمی|مصطفی|معاون/معاون|برومند|روح‌الله"},
+  "8-2": {s:"زبان/ریاضی|علوم|قرآن|ادبیات|ریاضی|دینی|مطالعات/املا|مطالعات|زبان|عربی|ریاضی|هنر|نگارش|مهارتی|تفکر|فناوری|علوم|ورزش", t:"معاون/بساک|بهروز|مصطفی|مبین|بساک|ناظمی|اسدی/ناظمی|اسدی|نیک|بخشی|بساک|برومند|ارکیان|پاپی|x|مسعود|بهروز|هوشنگ"},
+  "8-3": {s:"مهارتی|مطالعات|ریاضی/املا|قرآن|ادبیات|نگارش|عربی|ریاضی|علوم|هنر|ورزش|ریاضی|تفکر|زبان/مطالعات|دینی|زبان|فناوری|علوم", t:"مصطفی|پاپی|بساک/معاون|مصطفی|مبین|نیک|بخشی|بساک|بهروز|برومند|هوشنگ|بساک|x|یونس/یونس|ناظمی|یونس|مسعود|بهروز"},
+  "9-1": {s:"ادبیات|ریاضی|علوم|مطالعات|دینی|املا/مطالعات|فناوری|قرآن|ورزش|ریاضی|دفاعی|ریاضی/مهارتی|زبان|نگارش|عربی|علوم|زبان/مهارتی|هنر", t:"مبین|مهدی|بهروز|پاپی|رضا|اسدی/اسدی|مسعود|بخشی|هوشنگ|مهدی|نیک|مهدی/مهدی|یونس|ارکیان|لرستانی|بهروز|یونس/پاپی|برومند"},
+  "9-2": {s:"ریاضی|ادبیات|ریاضی/مطالعات|علوم|فناوری|قرآن|مهارتی|دینی|هنر|علوم|ریاضی|دفاعی|نگارش|ورزش|زبان|عربی|املا/زبان|مطالعات", t:"محمد|مبین|محمد/پاپی|بهروز|مسعود|بخشی|اسدی/ناظمی|رضا|برومند|بهروز|محمد|زندی|ناظمی|هوشنگ|یونس|لرستانی|پاپی/یونس|پاپی"},
+  "9-3": {s:"علوم|ریاضی|املا/ریاضی|قرآن|نگارش|ریاضی|دینی|فناوری|ادبیات|عربی|هنر|علوم|ورزش|مهارتی|مطالعات/زبان|مطالعات|دفاعی|زبان", t:"بهروز|بساک|پاپی/بساک|بخشی|اسدی|بساک|مصطفی|مسعود|ارکیان|لرستانی|برومند|بهروز|هوشنگ|x|پاپی|پاپی|لرستانی|یونس"},
+};
+
+DATA.subjects = ["ریاضی","علوم","مطالعات","ادبیات","نگارش","املا","قرآن","دینی","عربی","زبان","هنر","ورزش","فناوری","مهارتی","تفکر","دفاعی"];
+const GRADES = {7:"هفتم", 8:"هشتم", 9:"نهم"};
+const DAYS = [{n:"شنبه",js:6,len:4,off:0},{n:"یکشنبه",js:0,len:4,off:4},{n:"دوشنبه",js:1,len:4,off:8},{n:"سه‌شنبه",js:2,len:3,off:12},{n:"چهارشنبه",js:3,len:3,off:15}];
+const SCH = {};
+Object.entries(RAW).forEach(([k,v]) => { const t=v.t.split("|"); SCH[k] = v.s.split("|").map((x,i)=>({s:x, t:t[i]==="x"?"":t[i]})); });
+const clsName = k => GRADES[k.split("-")[0]] + " " + fa(k.split("-")[1]);
+const myCls = () => { const c = store.get("shahed_cls"); return SCH[c] ? c : ""; };
+const myGrade = () => { const c = myCls(); return c ? +c.split("-")[0] : 0; };
+const todayIdx = () => DAYS.findIndex(d => d.js === new Date().getDay());
+let schCls = myCls() || "7-1", schDay = Math.max(0, todayIdx()), schView = "day";
+let examFilter = myGrade() || "all", examCls = myCls(), absCls = myCls() || "7-1";
+const clsKeys = g => Object.keys(SCH).filter(k => +k.split("-")[0]===+g);
+const examVisible = (x,g,c) => { if(g==="all" || !x.grade) return true; if(c) return x.cls ? x.cls===c : +x.grade===+g; return +x.grade===+g; };
+const todayISO = () => isoOf(new Date());
+const gTag = x => `<span class="gt">${x.cls ? clsName(x.cls) : (x.grade ? GRADES[x.grade] : "همه پایه‌ها")}</span>`;
+
+/* ============ ذخیره‌سازی و ابزارها ============ */
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+const KEY="shahed_exams", PK="shahed_pin";
+const AKEY="shahed_absent", STORE_KEYS={exams:KEY, absent:AKEY};
+DATA.absent = [];
+try{ const s = JSON.parse(store.get(AKEY)); if(Array.isArray(s)) DATA.absent = s; }catch(e){}
+const DEFAULT_EXAMS = JSON.parse(JSON.stringify(DATA.exams));
+try{ const s = JSON.parse(store.get(KEY)); if(Array.isArray(s)) DATA.exams = s; }catch(e){}
+const getPin = () => store.get(PK) || "hesampapi445";
+
+/* ===== اتصال به Firebase (راهنما در پایین فایل) =====
+   این دو مقدار را از کنسول Firebase کپی کنید. تا خالی باشند، اپ در حالت محلی کار می‌کند. */
+const CONFIG = {
+  apiKey: "",
+  databaseURL: "",
+  adminEmail: "admin@shahed.app"
+};
+const CLOUD = !!(CONFIG.apiKey && CONFIG.databaseURL);
+if (CLOUD) document.body.classList.add("cloud");
+const dbUrl = () => CONFIG.databaseURL.replace(/\/$/, "");
+let adminPass = "";
+async function cloudToken(){
+  let r;
+  try{
+    r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + CONFIG.apiKey, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({email:CONFIG.adminEmail, password:adminPass, returnSecureToken:true})
+    });
+  }catch(e){ throw new Error("net"); }
+  const j = await r.json();
+  if(!j.idToken) throw new Error("auth");
+  return j.idToken;
+}
+async function cloudLoad(){
+  if(!CLOUD) return;
+  for(const key of ["exams","absent"]){
+    try{
+      const r = await fetch(dbUrl() + "/" + key + ".json"); if(!r.ok) continue;
+      const v = await r.json();
+      if(v !== null) DATA[key] = (Array.isArray(v) ? v : Object.values(v)).filter(Boolean);
+      else if(key === "absent") DATA.absent = [];
+      store.set(STORE_KEYS[key], JSON.stringify(DATA[key]));
+    }catch(e){}
+  }
+  render(); if(isAdmin) renderAdmin();
+}
+async function publish(key){
+  if(!CLOUD) return;
+  const box = key==="absent" ? "#aMsg" : "#formMsg";
+  msg(box,"در حال انتشار برای همه…");
+  try{
+    const t = await cloudToken();
+    const w = await fetch(dbUrl() + "/" + key + ".json?auth=" + t, {method:"PUT", body:JSON.stringify(DATA[key])});
+    if(!w.ok) throw new Error("write");
+    msg(box,"برای همه دانش‌آموزان منتشر شد ✓");
+  }catch(e){ msg(box,"انتشار ناموفق بود؛ اینترنت و تنظیمات Firebase را بررسی کنید.",true); }
+}
+let isAdmin = false, editIdx = null;
+
+/* تاریخ شمسی <-> میلادی (بدون کتابخانه) */
+const JP = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});
+const isoOf = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function toJ(d){ const o={}; JP.formatToParts(d).forEach(p=>{ if(["year","month","day"].includes(p.type)) o[p.type]=parseInt(p.value,10); }); return o; }
+function toG(jy,jm,jd){
+  const d = new Date(jy+621, 2, 17);
+  for(let i=0;i<400;i++){ const j=toJ(d); if(j.year===jy&&j.month===jm&&j.day===jd) return isoOf(d); d.setDate(d.getDate()+1); }
+  return null;
+}
+const MONTHS=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+
+function fillSelects(j){
+  const cy = toJ(new Date()).year;
+  $("#fY").innerHTML = [cy-1,cy,cy+1,cy+2].map(y=>`<option value="${y}">${fa(y)}</option>`).join("");
+  $("#fM").innerHTML = MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  $("#fD").innerHTML = Array.from({length:31},(_,i)=>`<option value="${i+1}">${fa(i+1)}</option>`).join("");
+  j = j || toJ(new Date());
+  $("#fY").value=j.year; $("#fM").value=j.month; $("#fD").value=j.day;
+}
+function fillSubjects(){ $("#fSub").innerHTML = DATA.subjects.map(x=>`<option>${x}</option>`).join("") + `<option value="__other">سایر…</option>`; }
+$("#fSub").onchange = () => $("#fTitle").classList.toggle("hide", $("#fSub").value!=="__other");
+const getTitle = () => $("#fSub").value==="__other" ? $("#fTitle").value.trim() : $("#fSub").value;
+function setTitle(t){
+  if(DATA.subjects.includes(t)){ $("#fSub").value=t; $("#fTitle").value=""; }
+  else if(t){ $("#fSub").value="__other"; $("#fTitle").value=t; }
+  else { $("#fSub").selectedIndex=0; $("#fTitle").value=""; }
+  $("#fTitle").classList.toggle("hide", $("#fSub").value!=="__other");
+}
+function fillTargets(){
+  $("#fGrade").innerHTML = `<option value="all">همه پایه‌ها</option>` + [7,8,9].map(g => `<option value="g${g}">${GRADES[g]} (کل پایه)</option>`).join("") +
+    Object.keys(SCH).map(k => `<option value="${k}">${clsName(k)}</option>`).join("");
+  $("#aCl").innerHTML = Object.keys(SCH).map(k => `<option value="${k}">${clsName(k)}</option>`).join("");
+}
+function getTarget(){ const v=$("#fGrade").value; if(v==="all") return {grade:0, cls:""}; if(v[0]==="g") return {grade:+v.slice(1), cls:""}; return {grade:+v.split("-")[0], cls:v}; }
+function setTarget(x){ $("#fGrade").value = x.cls && SCH[x.cls] ? x.cls : (x.grade ? "g"+x.grade : "all"); }
+function fillAbsDate(){
+  $("#aY").innerHTML=$("#fY").innerHTML; $("#aM").innerHTML=$("#fM").innerHTML; $("#aD").innerHTML=$("#fD").innerHTML;
+  const t=toJ(new Date()); $("#aY").value=t.year; $("#aM").value=t.month; $("#aD").value=t.day;
+}
+function saveAbsent(){
+  const lim = new Date(); lim.setDate(lim.getDate()-60); const l = isoOf(lim);
+  DATA.absent = DATA.absent.filter(a => a.date >= l);
+  store.set(AKEY, JSON.stringify(DATA.absent)); render(); renderAdmin(); publish("absent");
+}
+function renderAdminAbsent(){
+  const rows = DATA.absent.map((a,i)=>({a,i})).sort((x,y) => y.a.date.localeCompare(x.a.date) || x.a.cls.localeCompare(y.a.cls));
+  $("#aAdminList").innerHTML = rows.length ? rows.map(({a,i}) => `
+    <div class="card row" style="padding:10px 14px"><div style="flex:1"><h4 style="margin:0">${esc(a.name)}</h4>
+    <p>${clsName(a.cls)} · ${jDate(parse(a.date),{weekday:"long",day:"numeric",month:"long"})}</p></div>
+    <button class="btn red" style="margin:0;padding:6px 12px;font-size:12px" data-adel="${i}">حذف</button></div>`).join("")
+    : `<div class="card"><p>غایبی ثبت نشده است.</p></div>`;
+}
+$("#aAdd").onclick = () => {
+  const names = $("#aNames").value.split(/\n|،|,/).map(x => x.trim()).filter(Boolean);
+  if(!names.length) return msg("#aMsg","حداقل یک نام وارد کنید.",true);
+  const date = toG(+$("#aY").value, +$("#aM").value, +$("#aD").value);
+  if(!date) return msg("#aMsg","این تاریخ وجود ندارد.",true);
+  const cls = $("#aCl").value;
+  names.forEach(n => { if(!DATA.absent.some(a => a.cls===cls && a.date===date && a.name===n)) DATA.absent.push({date, cls, name:n.slice(0,60)}); });
+  $("#aNames").value=""; saveAbsent(); msg("#aMsg", fa(names.length) + " غایب ثبت شد ✓");
+};
+$("#aAdminList").addEventListener("click", e => {
+  const d = e.target.closest("[data-adel]");
+  if(d){ DATA.absent.splice(+d.dataset.adel,1); saveAbsent(); }
+});
+function msg(id, text, err){ const e=$(id); e.textContent=text; e.className="msg"+(err?" err":""); }
+
+function saveExams(){ store.set(KEY, JSON.stringify(DATA.exams)); render(); renderAdmin(); publish("exams"); }
+const encode = () => "SHD2:" + btoa(unescape(encodeURIComponent(JSON.stringify({e:DATA.exams, a:DATA.absent}))));
+function decode(code){
+  code = (code||"").trim();
+  const okD = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  let e, a = DATA.absent, body = () => JSON.parse(decodeURIComponent(escape(atob(code.slice(5)))));
+  if(code.startsWith("SHD2:")){ const o = body(); e = o.e; a = o.a; }
+  else if(code.startsWith("SHD1:")) e = body();
+  else throw 0;
+  if(!Array.isArray(e) || !e.every(x => x && typeof x.title==="string" && okD(x.date))) throw 0;
+  if(!Array.isArray(a) || !a.every(x => x && typeof x.name==="string" && typeof x.cls==="string" && okD(x.date))) throw 0;
+  return {
+    e: e.map(x => ({grade:[7,8,9].includes(+x.grade)?+x.grade:0, cls:SCH[x.cls]?x.cls:"", date:x.date, title:x.title.slice(0,60), time:String(x.time||"").slice(0,60), note:String(x.note||"").slice(0,120)})),
+    a: a.filter(x => SCH[x.cls]).map(x => ({date:x.date, cls:x.cls, name:x.name.slice(0,60)}))
+  };
+}
+
+function renderAdmin(){
+  const list = DATA.exams.map((x,i)=>({x,i})).sort((a,b)=>parse(a.x.date)-parse(b.x.date));
+  $("#adminList").innerHTML = list.length ? list.map(({x,i}) => `
+    <div class="card"><div class="row">${badge(x.date)}<div style="flex:1">
+      <h4>${esc(x.title)}${gTag(x)}</h4><p>${jDate(parse(x.date),{weekday:"long",day:"numeric",month:"long"})} · ${esc(x.time)}<br>${esc(x.note)}</p></div></div>
+      <div class="acts"><button class="btn ghost" data-edit="${i}">ویرایش</button><button class="btn red" data-del="${i}">حذف</button></div></div>`).join("")
+    : `<div class="card"><p>امتحانی ثبت نشده است.</p></div>`;
+  $("#expCode").value = encode();
+  renderAdminAbsent();
+}
+function refreshProfile(){
+  $("#loginBox").classList.toggle("hide", isAdmin);
+  $("#adminBox").classList.toggle("hide", !isAdmin);
+  $("#meBtn").classList.toggle("in", isAdmin);
+  if(isAdmin) renderAdmin();
+}
+function resetForm(){
+  editIdx=null; $("#formTitle").textContent="افزودن امتحان";
+  setTitle(""); setTarget({grade:0}); $("#fTime").value=$("#fNote").value=""; fillSelects();
+  $("#cancelBtn").classList.add("hide"); msg("#formMsg","");
+}
+
+$("#loginBtn").onclick = async () => {
+  const v = $("#pin").value;
+  if(CLOUD){
+    msg("#loginMsg","در حال بررسی…");
+    try{ adminPass = v; await cloudToken(); }
+    catch(e){ adminPass=""; return msg("#loginMsg", e.message==="net" ? "اتصال اینترنت برقرار نیست." : "رمز اشتباه است.", true); }
+  } else if(v !== getPin()) return msg("#loginMsg","رمز اشتباه است.",true);
+  isAdmin=true; $("#pin").value=""; msg("#loginMsg",""); refreshProfile();
+};
+$("#pin").addEventListener("keydown", e => { if(e.key==="Enter") $("#loginBtn").click(); });
+$("#logoutBtn").onclick = () => { isAdmin=false; adminPass=""; resetForm(); refreshProfile(); };
+
+$("#saveBtn").onclick = () => {
+  const title = getTitle();
+  if(!title) return msg("#formMsg","نام درس را وارد کنید.",true);
+  const date = toG(+$("#fY").value, +$("#fM").value, +$("#fD").value);
+  if(!date) return msg("#formMsg","این تاریخ وجود ندارد (مثلاً ۳۱ در ماه‌های ۳۰ روزه).",true);
+  const item = {date, title, ...getTarget(), time:$("#fTime").value.trim(), note:$("#fNote").value.trim()};
+  if(editIdx===null) DATA.exams.push(item); else DATA.exams[editIdx]=item;
+  saveExams(); resetForm(); msg("#formMsg","ذخیره شد ✓");
+};
+$("#cancelBtn").onclick = resetForm;
+$("#adminList").addEventListener("click", e => {
+  const ed=e.target.closest("[data-edit]"), dl=e.target.closest("[data-del]");
+  if(ed){
+    const i=+ed.dataset.edit, x=DATA.exams[i]; editIdx=i;
+    $("#formTitle").textContent="ویرایش امتحان"; setTitle(x.title); setTarget(x); $("#fTime").value=x.time||""; $("#fNote").value=x.note||"";
+    fillSelects(toJ(parse(x.date))); $("#cancelBtn").classList.remove("hide"); msg("#formMsg","");
+    $("#formCard").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  if(dl && confirm("این امتحان حذف شود؟")){ DATA.exams.splice(+dl.dataset.del,1); if(editIdx!==null) resetForm(); saveExams(); }
+});
+$("#copyBtn").onclick = () => {
+  const t=$("#expCode"); t.select();
+  let ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+  if(!ok && navigator.clipboard) navigator.clipboard.writeText(t.value).then(()=>msg("#copyMsg","کپی شد ✓"));
+  else msg("#copyMsg", ok ? "کپی شد ✓" : "کد را با نگه‌داشتن انگشت انتخاب و کپی کنید.", !ok);
+};
+$("#pinBtn").onclick = () => {
+  const p=$("#newPin").value.trim();
+  if(p.length<4) return msg("#setMsg","رمز باید حداقل ۴ کاراکتر باشد.",true);
+  store.set(PK,p); $("#newPin").value=""; msg("#setMsg","رمز جدید ذخیره شد ✓");
+};
+$("#resetBtn").onclick = () => {
+  if(!confirm("همه امتحان‌ها به حالت نمونه برگردد؟")) return;
+  DATA.exams = JSON.parse(JSON.stringify(DEFAULT_EXAMS)); store.del(KEY); render(); renderAdmin(); publish("exams");
+};
+$("#impStuBtn").onclick = () => {
+  try{ const r = decode($("#impStu").value); DATA.exams = r.e; DATA.absent = r.a; store.set(KEY, JSON.stringify(DATA.exams)); store.set(AKEY, JSON.stringify(DATA.absent)); render(); $("#impStu").value=""; msg("#impStuMsg","امتحانات و غایبین به‌روز شد ✓"); }
+  catch(e){ msg("#impStuMsg","کد معتبر نیست. دوباره کپی کنید.",true); }
+};
+
+fillSubjects(); fillTargets(); render(); showTip(); fillSelects(); fillAbsDate(); refreshProfile();
+cloudLoad();
+document.addEventListener("visibilitychange", () => { if(!document.hidden) cloudLoad(); });
+</script>
+<!--
+===================== راهنمای اتصال به Firebase =====================
+۱) console.firebase.google.com ← Add project (نام دلخواه، Analytics لازم نیست).
+۲) Build ← Realtime Database ← Create database (هر لوکیشن، حالت Locked).
+   آدرسی که بالای صفحه دیتابیس می‌بینید (https://....firebasedatabase.app) = databaseURL
+۳) Build ← Authentication ← Get started ← Sign-in method ← Email/Password را Enable کنید.
+   سپس تب Users ← Add user:  ایمیل: admin@shahed.app   رمز: hesampapi445
+   (UID این کاربر را کپی کنید)
+۴) Realtime Database ← Rules را با این جایگزین و Publish کنید (UID را بگذارید):
+   {
+     "rules": {
+       ".read": true,
+       ".write": "auth != null && auth.uid === 'UID_ADMIN'"
+     }
+   }
+۵) Project settings (چرخ‌دنده) ← General ← Your apps ← Web app (</>) بسازید.
+   مقدار apiKey را کپی کنید.
+۶) apiKey و databaseURL را در بخش CONFIG همین فایل بگذارید.
+=====================================================================
+-->
+</body>
+</html>
