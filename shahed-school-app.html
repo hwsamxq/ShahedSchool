@@ -291,6 +291,10 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;margin:26px 0 6px}
           <button class="btn red" id="resetBtn">بازگشت به نمونه</button>
           <button class="btn red" id="logoutBtn">خروج</button>
         </div>
+        <label for="ghTok">توکن گیت‌هاب (برای انتشار بدون VPN)</label>
+        <input id="ghTok" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…">
+        <div class="acts"><button class="btn ghost" id="ghBtn">ذخیره توکن</button></div>
+        <div class="msg" id="ghMsg"></div>
         <div class="msg" id="setMsg"></div>
       </div>
     </div>
@@ -561,8 +565,35 @@ async function cloudToken(){
   if(!j.idToken) throw new Error("auth");
   return j.idToken;
 }
+const GH = {repo:"hwsamxq/ShahedSchool", branch:"main", file:"data.json"};
+const PASS_HASH = "b1f01b72aa5e19fd7a3a214283f92c70196741e1cd9b52c298014ac2d5d1aa9f";
+const sha = async t => { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); };
+const tfetch = async (u, o={}, ms=6000) => { const ac=new AbortController(), tm=setTimeout(()=>ac.abort(), ms); try{ return await fetch(u, {...o, signal:ac.signal}); } finally{ clearTimeout(tm); } };
+const b64 = str => btoa(unescape(encodeURIComponent(str)));
+async function ghLoad(){
+  try{
+    const r = await tfetch("https://raw.githubusercontent.com/"+GH.repo+"/"+GH.branch+"/"+GH.file+"?t="+Date.now());
+    if(!r.ok) return false;
+    const j = await r.json(); let got=false;
+    if(Array.isArray(j.e)){ DATA.exams = j.e.filter(Boolean); store.set(STORE_KEYS.exams, JSON.stringify(DATA.exams)); got=true; }
+    if(Array.isArray(j.a)){ DATA.absent = j.a.filter(Boolean); store.set(STORE_KEYS.absent, JSON.stringify(DATA.absent)); got=true; }
+    return got || (j && "e" in j);
+  }catch(e){ return false; }
+}
+async function ghSave(){
+  const tok = store.get("shahed_gh"); if(!tok) throw new Error("notoken");
+  const api = "https://api.github.com/repos/"+GH.repo+"/contents/"+GH.file;
+  const h = {Authorization:"Bearer "+tok, Accept:"application/vnd.github+json"};
+  const g = await tfetch(api+"?ref="+GH.branch, {headers:h}, 10000);
+  let shaOld; if(g.ok) shaOld = (await g.json()).sha; else if(g.status!==404) throw new Error("auth");
+  const body = {message:"update data", branch:GH.branch, content:b64(JSON.stringify({e:DATA.exams, a:DATA.absent}))};
+  if(shaOld) body.sha = shaOld;
+  const w = await tfetch(api, {method:"PUT", headers:h, body:JSON.stringify(body)}, 15000);
+  if(!w.ok) throw new Error("write");
+}
 async function cloudLoad(){
   if(!CLOUD) return;
+  if(await ghLoad()){ render(); if(isAdmin) renderAdmin(); return; }
   await Promise.all(["exams","absent"].map(async key => {
     try{
       const ac = new AbortController(), tm = setTimeout(()=>ac.abort(), 6000);
@@ -576,16 +607,22 @@ async function cloudLoad(){
   }));
   render(); if(isAdmin) renderAdmin();
 }
-async function publish(key){
-  if(!CLOUD) return;
+let pubChain = Promise.resolve();
+function publish(key){
   const box = key==="absent" ? "#aMsg" : "#formMsg";
-  msg(box,"در حال انتشار برای همه…");
-  try{
-    const t = await cloudToken();
-    const w = await fetch(dbUrl() + "/" + key + ".json?auth=" + t, {method:"PUT", body:JSON.stringify(DATA[key])});
-    if(!w.ok) throw new Error("write");
-    msg(box,"برای همه دانش‌آموزان منتشر شد ✓");
-  }catch(e){ msg(box,"به سرور نرسید (شاید بدون VPN). تغییر روی این گوشی ذخیره شد؛ کد به‌روزرسانی را پایین صفحه برای دانش‌آموزان بفرستید.",true); }
+  pubChain = pubChain.then(async () => {
+    msg(box,"در حال انتشار برای همه…");
+    let gh=false, fb=false, noTok=!store.get("shahed_gh");
+    const tasks = [];
+    if(!noTok) tasks.push(ghSave().then(()=>{gh=true;}).catch(()=>{}));
+    if(CLOUD) tasks.push((async()=>{ try{
+      const t = await cloudToken();
+      const w = await tfetch(dbUrl()+"/"+key+".json?auth="+t, {method:"PUT", body:JSON.stringify(DATA[key])}, 8000);
+      fb = w.ok; }catch(e){} })());
+    await Promise.all(tasks);
+    if(gh||fb) msg(box,"برای همه دانش‌آموزان منتشر شد ✓"+(gh?"":" (فقط سرور Firebase)"));
+    else msg(box, noTok ? "روی این گوشی ذخیره شد. برای انتشار بدون VPN، در پروفایل «توکن گیت‌هاب» را وارد کنید، یا کد به‌روزرسانی را در گروه بفرستید." : "انتشار نشد؛ اینترنت یا توکن گیت‌هاب را بررسی کنید. کد به‌روزرسانی را می‌توانید در گروه بفرستید.", true);
+  });
 }
 let isAdmin = false, editIdx = null;
 
@@ -699,8 +736,9 @@ $("#loginBtn").onclick = async () => {
   const v = $("#pin").value;
   if(CLOUD){
     msg("#loginMsg","در حال بررسی…");
-    try{ adminPass = v; await cloudToken(); }
-    catch(e){ adminPass=""; return msg("#loginMsg", e.message==="net" ? "اتصال اینترنت برقرار نیست." : "رمز اشتباه است.", true); }
+    let okp=false; try{ okp = (await sha(v)) === PASS_HASH; }catch(e){}
+    if(!okp) return msg("#loginMsg","رمز اشتباه است.",true);
+    adminPass = v;
   } else if(v !== getPin()) return msg("#loginMsg","رمز اشتباه است.",true);
   isAdmin=true; $("#pin").value=""; msg("#loginMsg",""); refreshProfile();
 };
@@ -745,6 +783,11 @@ const applyCode = txt => {
 $("#pasteBtn").onclick = async () => {
   try{ applyCode(await navigator.clipboard.readText()); }
   catch(e){ msg("#impStuMsg","اجازه دسترسی به کلیپ‌بورد نیست؛ کد را در کادر بالا بچسبانید و «اعمال متن بالا» را بزنید.",true); }
+};
+$("#ghBtn").onclick = () => {
+  const t=$("#ghTok").value.trim();
+  if(!t){ store.del("shahed_gh"); return msg("#ghMsg","توکن حذف شد."); }
+  store.set("shahed_gh",t); $("#ghTok").value=""; msg("#ghMsg","توکن ذخیره شد ✓ (فقط روی همین گوشی)");
 };
 $("#pinBtn").onclick = () => {
   const p=$("#newPin").value.trim();
